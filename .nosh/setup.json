@@ -1,0 +1,136 @@
+{
+  "kind": "NoshSetupProject",
+  "schemaVersion": 2,
+  "revision": 4,
+  "workloads": {
+    "dev": {
+      "mode": "unmanaged",
+      "x11": false,
+      "hostIpc": false,
+      "dri": false,
+      "nvidia": {
+        "enabled": true,
+        "devices": "all",
+        "capabilities": [
+          "compute",
+          "utility"
+        ]
+      },
+      "httpCapture": "none",
+      "runtimeHttpInspection": {
+        "provider": "none",
+        "failureMode": "best-effort",
+        "rules": [],
+        "archive": false
+      },
+      "image": {
+        "source": "managed",
+        "nodeId": "assigned-recipe-dev-base"
+      },
+      "command": [
+        "/bin/bash"
+      ],
+      "policyInputs": [],
+      "workingDirectory": "",
+      "agentState": [],
+      "hostMounts": [],
+      "artifactPaths": [],
+      "displayName": "llama.cpp · CUDA development",
+      "networkReview": null
+    },
+    "build": {
+      "mode": "unmanaged",
+      "x11": false,
+      "hostIpc": false,
+      "dri": false,
+      "httpCapture": "none",
+      "image": {
+        "source": "managed",
+        "nodeId": "assigned-recipe-build-base"
+      },
+      "command": [
+        "tar",
+        "-czf",
+        "build-nosh.tar.gz",
+        "-C",
+        "/opt/build",
+        "bin"
+      ],
+      "policyInputs": [],
+      "workingDirectory": "",
+      "agentState": [],
+      "hostMounts": [],
+      "artifactPaths": [
+        "build-nosh.tar.gz"
+      ],
+      "displayName": "llama.cpp · Release build",
+      "networkReview": null
+    },
+    "run": {
+      "mode": "unmanaged",
+      "x11": false,
+      "hostIpc": false,
+      "dri": false,
+      "nvidia": {
+        "enabled": true,
+        "devices": "all",
+        "capabilities": [
+          "compute",
+          "utility"
+        ]
+      },
+      "modelFile": "models/model.gguf",
+      "localhostPort": 8080,
+      "httpCapture": "none",
+      "runtimeHttpInspection": {
+        "provider": "none",
+        "failureMode": "best-effort",
+        "rules": [],
+        "archive": false
+      },
+      "image": {
+        "source": "managed",
+        "nodeId": "assigned-recipe-run-base"
+      },
+      "command": [],
+      "policyInputs": [],
+      "workingDirectory": "",
+      "agentState": [],
+      "hostMounts": [],
+      "artifactPaths": [],
+      "displayName": "llama.cpp · Inference server",
+      "networkReview": null
+    }
+  },
+  "imageGraph": {
+    "version": 1,
+    "nodes": [
+      {
+        "id": "assigned-recipe-dev-base",
+        "kind": "link",
+        "label": "llama.cpp · CUDA development",
+        "tag": "llama-cpp-1-2-0-dev:cuda12.8.1",
+        "recipeId": "llama-cpp-dev"
+      },
+      {
+        "id": "assigned-recipe-build-base",
+        "kind": "link",
+        "label": "llama.cpp · Release build",
+        "tag": "llama-cpp-1-2-0-build:latest",
+        "recipeId": "llama-cpp-build"
+      },
+      {
+        "id": "assigned-recipe-run-base",
+        "kind": "link",
+        "label": "llama.cpp · Inference server",
+        "tag": "llama-cpp-1-2-0-run:latest",
+        "recipeId": "llama-cpp-run"
+      }
+    ]
+  },
+  "recipeFiles": {
+    "llama-cpp-dev": "815ded59c670bfd447608050fd956bad1b9b580af32b1f8f15cd75a906b530b5",
+    "llama-cpp-build": "4872d09d3244539007e25020a5f0ed69789a73344a0fb92596586b16d9b05d23",
+    "llama-cpp-run": "5692f58753b57f4440f791b64da4f18d50193a0cac4adec0ace9c37a26fb3cb8"
+  }
+}

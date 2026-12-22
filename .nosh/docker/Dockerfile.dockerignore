@@ -1,0 +1,17 @@
+**
+!CMakeLists.txt
+!LICENSE
+!cmake/**
+!common/**
+!ggml/**
+!include/**
+!licenses/**
+!scripts/**
+!src/**
+!tools/**
+!ui/apps/chat/**
+!vendor/**
+!.nosh/serve.sh
+**/node_modules
+**/*.[gG][gG][uU][fF]
+**/.env*

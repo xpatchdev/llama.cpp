@@ -1,0 +1,9 @@
+{
+  "name": "llama.cpp · Inference server",
+  "base": {
+    "kind": "dockerfile",
+    "dockerfile": ".nosh/docker/Dockerfile",
+    "target": "run"
+  },
+  "ingredients": []
+}

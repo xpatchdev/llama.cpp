@@ -1,0 +1,9 @@
+{
+  "name": "llama.cpp · CUDA development",
+  "base": {
+    "kind": "dockerfile",
+    "dockerfile": ".nosh/docker/Dockerfile",
+    "target": "dev"
+  },
+  "ingredients": []
+}
