@@ -109,7 +109,7 @@
         "id": "assigned-recipe-dev-base",
         "kind": "link",
         "label": "llama.cpp · CUDA development",
-        "tag": "llama-cpp-1-2-0-dev:cuda12.8.1",
+        "tag": "llama-cpp-1-2-0-dev:cuda-auto",
         "recipeId": "llama-cpp-dev"
       },
       {

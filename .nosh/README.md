@@ -1,7 +1,7 @@
 # llama.cpp 1.2.0 in Nosh
 
 Run these commands from the llama.cpp directory using the updated Nosh launcher.
-Provide Docker with Buildx and access to the CUDA 12.8.1 Ubuntu 24.04 images
+Provide Docker with Buildx and the selected CUDA Ubuntu 24.04 devel and runtime images locally
 and Ubuntu packages. After a clean install, register this project with Guard
 before building. Run `nosh setup --rebuild` if you need to rebuild the UI.
 
@@ -51,8 +51,8 @@ use the same workspace container name. From the host, if DEV is still running,
 verify its workspace label before stopping it.
 
 ```sh
-docker inspect --format '{{index .Config.Labels "io.notty.setup.workspace"}}' llama.cpp-1.2.0
-docker stop llama.cpp-1.2.0
+docker inspect --format '{{index .Config.Labels "io.notty.setup.workspace"}}' llama.cpp
+docker stop llama.cpp
 nosh setup start run
 ```
 
@@ -70,3 +70,18 @@ Expect healthy status, a listed model and a completion. Stop RUN, toggle
 logs for CUDA device discovery and offloaded layers or CPU-only execution.
 An unavailable CUDA device stops a GPU launch. No image rebuild is needed
 when switching modes.
+
+## CUDA selection
+
+Setup compares the driver ceiling with the application's reviewed GPU targets.
+CUDA 12.5.1 is the compilation default. CUDA 12.8.1 adds native SM 120.
+The host nvcc version does not select the toolkit. Check the CUDA summary
+before composing. A missing local base image must be provided separately.
+
+To extend support, edit the NoshCUDA lines in the shared Dockerfile. Add a
+pinned release with its full real (native) and virtual (PTX) target lists.
+Check that both NVIDIA image tags exist and llama.cpp can build those targets.
+Map the device SM in NoshCUDAApp.native or .ptx, and use nativeOnly when
+generic PTX cannot run this application. Review the change in Guard, compose
+and verify a real completion with layers offloaded before sharing the change.
+The architecture-specific 120a target is valid only for SM 120.
