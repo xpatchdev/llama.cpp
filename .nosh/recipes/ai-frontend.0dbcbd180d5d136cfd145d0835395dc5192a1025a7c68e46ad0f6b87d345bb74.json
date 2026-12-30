@@ -1,0 +1,32 @@
+{
+  "name": "AI frontend",
+  "nodes": [
+    {
+      "id": "base",
+      "kind": "link",
+      "label": "PyTorch",
+      "recipeId": "pytorch-dev",
+      "tag": "pytorch-dev:latest"
+    },
+    {
+      "id": "frontend",
+      "kind": "dockerfile",
+      "label": "AI frontend",
+      "tag": "ai-frontend:latest",
+      "parentId": "base",
+      "baseArg": "NOSH_IMAGE",
+      "dockerfile": ".nosh/docker/Dockerfile.frontend",
+      "context": ".",
+      "target": "frontend"
+    }
+  ],
+  "output": "frontend",
+  "mode": "auto",
+  "positions": {},
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080
+    }
+  ]
+}

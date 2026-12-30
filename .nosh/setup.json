@@ -28,14 +28,17 @@
         "nodeId": "assigned-recipe-dev-base"
       },
       "command": [
-        "/bin/bash"
+        "python3",
+        "-I",
+        "-B",
+        "/opt/ai-frontend"
       ],
       "policyInputs": [],
       "workingDirectory": "",
       "agentState": [],
       "hostMounts": [],
       "artifactPaths": [],
-      "displayName": "llama.cpp · CUDA development",
+      "displayName": "AI frontend",
       "networkReview": null
     },
     "build": {
@@ -108,9 +111,9 @@
       {
         "id": "assigned-recipe-dev-base",
         "kind": "link",
-        "label": "llama.cpp · CUDA development",
-        "tag": "llama-cpp-1-2-0-dev:cuda-auto",
-        "recipeId": "llama-cpp-dev"
+        "label": "AI frontend",
+        "tag": "nosh-ai-frontend:latest",
+        "recipeId": "ai-frontend"
       },
       {
         "id": "assigned-recipe-build-base",
@@ -131,6 +134,8 @@
   "recipeFiles": {
     "llama-cpp-dev": "815ded59c670bfd447608050fd956bad1b9b580af32b1f8f15cd75a906b530b5",
     "llama-cpp-build": "4872d09d3244539007e25020a5f0ed69789a73344a0fb92596586b16d9b05d23",
-    "llama-cpp-run": "5692f58753b57f4440f791b64da4f18d50193a0cac4adec0ace9c37a26fb3cb8"
+    "llama-cpp-run": "5692f58753b57f4440f791b64da4f18d50193a0cac4adec0ace9c37a26fb3cb8",
+    "pytorch-dev": "ea180a2143df6b8cce0547d0b5365efdb5e95cf3cada57ff82ef62a1dfae3cec",
+    "ai-frontend": "0dbcbd180d5d136cfd145d0835395dc5192a1025a7c68e46ad0f6b87d345bb74"
   }
 }

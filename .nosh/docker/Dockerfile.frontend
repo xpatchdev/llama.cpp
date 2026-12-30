@@ -1,0 +1,5 @@
+ARG NOSH_IMAGE=pytorch-dev:latest
+FROM ${NOSH_IMAGE} AS frontend
+COPY .nosh/resources/frontend/ /opt/ai-frontend/
+ENV PYTHONUTF8=1
+CMD ["python3", "-I", "-B", "/opt/ai-frontend"]

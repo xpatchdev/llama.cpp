@@ -1,0 +1,26 @@
+{
+  "name": "PyTorch",
+  "nodes": [
+    {
+      "id": "base",
+      "kind": "link",
+      "label": "llama.cpp · CUDA development",
+      "tag": "llama-cpp-1-2-0-dev:cuda-auto",
+      "recipeId": "llama-cpp-dev"
+    },
+    {
+      "id": "pytorch",
+      "kind": "dockerfile",
+      "label": "PyTorch",
+      "tag": "ai-pytorch:latest",
+      "parentId": "base",
+      "baseArg": "NOSH_IMAGE",
+      "dockerfile": ".nosh/docker/Dockerfile.pytorch",
+      "context": ".",
+      "target": "pytorch"
+    }
+  ],
+  "output": "pytorch",
+  "mode": "auto",
+  "positions": {}
+}

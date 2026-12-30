@@ -9,10 +9,58 @@ before building. Run `nosh setup --rebuild` if you need to rebuild the UI.
 nosh setup
 ```
 
-Review the three linked recipes, `.nosh/docker/Dockerfile`, its ignore
-files and `.nosh/serve.sh`. Choose **Save project** and then **Approve and
-save project**. Run `nosh setup pull` to export the approved manifest and
-revision. The project has no NET or EXEC policy enabled.
+Review the linked recipes, Dockerfiles and ignore files under `.nosh/docker/`, the launcher under `.nosh/resources/frontend/` and `.nosh/serve.sh`.
+Choose **Save project** and then **Approve and save project**. Run `nosh setup pull` to export the approved manifest and revision.
+The project has no NET or EXEC policy enabled.
+
+## Interactive DEV
+
+Use a Nosh release that supports recipe port mappings. Update the installed Guard bundle before rebuilding the Setup UI.
+After approval, compose DEV and replace any previous DEV container after closing its sessions.
+
+```sh
+nosh setup compose dev
+nosh
+```
+
+DEV composes three linked recipes into one image. The final process runs as `kross` (UID 1000, GID 1001).
+The first build needs network access to Ubuntu, PyTorch, NVIDIA and PyPI package repositories.
+
+| Recipe | Provides |
+| --- | --- |
+| `llama-cpp-dev` | CUDA toolchain, llama-cli and llama-server |
+| `pytorch-dev` | PyTorch 2.6.0 with CUDA 12.4, NumPy and Safetensors in `/opt/pytorch` |
+| `ai-frontend` | Terminal launcher and localhost port mapping |
+
+Choose **llama.cpp** to open a local GGUF for chat or API serving. Use `/exit` in chat or Ctrl+C in the server to return to the model list.
+Choose **PyTorch** for the Daughter EIM1 sampler or press P there for a Python shell. Press B to go back and R to rescan.
+At the top level, S opens Bash and Q leaves the session. Use `nosh setup start dev --shell` for direct shell access.
+
+### Local models
+
+Both backends search `models/` in the workspace. Set `LLAMA_CPP_MODEL_DIR` or `PYTORCH_MODEL_DIR` before starting the frontend to override either root.
+Use a path already visible inside the container. The launcher never downloads weights.
+
+Place the three files from [Sauers/daughter-eim1](https://huggingface.co/Sauers/daughter-eim1) in a `daughter-eim1/` subdirectory of the PyTorch root.
+The sampler expects `config.json`, `model.safetensors` and the reviewed `daughter.py`. The interface checks the Python source digest before loading.
+Daughter runs on CPU. Press G to sample, E to edit the opening, L to change the character count, T to set temperature, S to set a reproducible seed and V to see the vocabulary.
+Leave the seed blank for a new random seed. The launcher supplies the poem start marker.
+
+From a DEV shell, run `python3 -I -B .nosh/tests/test_frontend.py -v` to check discovery, input validation and fixed-seed generation beyond the context window.
+The generation test skips when the local model or its dependencies are missing.
+
+### Moving the recipes
+
+Keep the three DEV recipe files and their matching `recipeFiles` entries together with the Dockerfiles, ignore files and `.nosh/resources/frontend/`.
+Select `ai-frontend` as the DEV output and use `["python3", "-I", "-B", "/opt/ai-frontend"]` as its command.
+The base build requires a llama.cpp source tree in its build context. When moving to another project, supply a compatible base image or update the base recipe.
+The launcher's backend list is in `main.py`. Model-specific screens live under `interfaces/`.
+
+### Local API
+
+DEV publishes container TCP port 8080 on `127.0.0.1:8080`. Change the host port under **Recipe details > Port mappings** if it is in use.
+The port stays reserved until the container stops, even with no server running. Stop DEV before starting RUN.
+The server loads the selected workspace file. The RUN settings below apply only to the separate inference workload.
 
 Use **Project → RUN → Settings → Local inference** to select one GGUF file.
 The default is `models/model.gguf`. For a model outside this directory, save

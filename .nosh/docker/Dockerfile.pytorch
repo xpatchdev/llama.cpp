@@ -1,0 +1,12 @@
+ARG NOSH_IMAGE=llama-cpp-1-2-0-dev:cuda-auto
+FROM ${NOSH_IMAGE} AS pytorch
+ARG USERNAME=kross
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+ENV PATH=/opt/pytorch/bin:${PATH}
+RUN --mount=type=tmpfs,target=/tmp python3 -m venv /opt/pytorch \
+    && /opt/pytorch/bin/pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu124 torch==2.6.0+cu124 \
+    && /opt/pytorch/bin/pip install --no-cache-dir numpy==2.2.6 safetensors==0.5.3 \
+    && /opt/pytorch/bin/pip check
+USER ${USERNAME}

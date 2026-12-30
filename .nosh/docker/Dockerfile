@@ -2,16 +2,18 @@
 # NoshCUDA {"version":"12.8.1","real":["86","89","120a"],"virtual":["50","61","70","75","80","90"]}
 # NoshCUDAApp {"native":{"86":"86","89":"89","120":"120a"},"ptx":{"75":"75","80":"80","90":"90"},"nativeOnly":["120"],"unsupported":{},"allowUntestedPtx":true}
 ARG NOSH_CUDA_VERSION=12.5.1
-FROM nvidia/cuda:${NOSH_CUDA_VERSION}-devel-ubuntu24.04 AS dev
+FROM nvidia/cuda:${NOSH_CUDA_VERSION}-devel-ubuntu24.04 AS toolchain
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential ca-certificates cmake git libssl-dev ninja-build python3 \
     && rm -rf /var/lib/apt/lists/*
 ENTRYPOINT []
 CMD ["/bin/bash"]
 
-FROM dev AS build
+FROM toolchain AS build
 ARG NOSH_CUDA_ARCHITECTURES
 ENV NVIDIA_VISIBLE_DEVICES=void
+# CUDA 12.5 cannot parse the GCC 13 AMX tile intrinsics.
+ENV NVCC_PREPEND_FLAGS=-D_AMXTILEINTRIN_H_INCLUDED
 WORKDIR /src
 COPY . .
 RUN cmake -S . -B /opt/build -G Ninja \
@@ -22,6 +24,14 @@ RUN cmake -S . -B /opt/build -G Ninja \
       -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-shlib-undefined \
     && cmake --build /opt/build --parallel 4 --target llama-server llama-cli \
     && test -f /opt/build/bin/libggml-cuda.so && test -f /opt/build/bin/libggml-cpu.so
+
+FROM toolchain AS dev
+RUN groupmod -n kross -g 1001 ubuntu \
+    && usermod -l kross -g kross -G '' -d /home/kross -m ubuntu \
+    && chown -R kross:kross /home/kross
+COPY --from=build /opt/build/bin/ /opt/llama/
+ENV PATH=/opt/llama:${PATH} LD_LIBRARY_PATH=/opt/llama:${LD_LIBRARY_PATH} HOME=/home/kross
+USER kross
 
 FROM nvidia/cuda:${NOSH_CUDA_VERSION}-runtime-ubuntu24.04 AS run
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libssl3t64 curl \
