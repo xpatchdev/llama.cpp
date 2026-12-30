@@ -1,5 +1,11 @@
 ARG NOSH_IMAGE=pytorch-dev:latest
 FROM ${NOSH_IMAGE} AS frontend
+ARG USERNAME=kross
 COPY .nosh/resources/frontend/ /opt/ai-frontend/
+# Guard can supply root-only directories in the build context.
+USER root
+RUN chmod -R a+rX /opt/ai-frontend
+USER ${USERNAME}
 ENV PYTHONUTF8=1
+RUN test "$(id -u)" != 0 && python3 -I -B /opt/ai-frontend </dev/null
 CMD ["python3", "-I", "-B", "/opt/ai-frontend"]
